@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import nltk
@@ -10,21 +9,42 @@ st.set_page_config(
     layout="wide"
 )
 
+
 # Custom website styling
 st.markdown("""
 <style>
 .stApp {
     background-color: #f5f7fb;
+    color: #243b64;
 }
+
+.stApp p,
+.stApp li,
+.stApp label {
+    color: #334155 !important;
+}
+
+.stApp h1,
+.stApp h2,
+.stApp h3 {
+    color: #1e3a5f !important;
+}
+
+.stApp [data-testid="stMarkdownContainer"] {
+    color: #334155 !important;
+}
+
 .main-title {
     font-size: 38px;
     font-weight: 800;
-    color: #243b64;
+    color: #243b64 !important;
 }
+
 .subtitle {
-    color: #64748b;
+    color: #475569 !important;
     font-size: 17px;
 }
+
 .result-box {
     padding: 22px;
     border-radius: 12px;
@@ -33,7 +53,6 @@ st.markdown("""
 }
 </style>
 """, unsafe_allow_html=True)
-
 
 @st.cache_resource
 def load_analyzer():
