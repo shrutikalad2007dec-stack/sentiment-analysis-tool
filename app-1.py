@@ -1,24 +1,51 @@
+
 import streamlit as st
 import pandas as pd
 import nltk
 from nltk.sentiment import SentimentIntensityAnalyzer
 
 st.set_page_config(
-    page_title="AI-Based Sentiment Analysis Tool",
+    page_title="Sentiment AI",
     page_icon="💬",
-    layout="centered"
+    layout="wide"
 )
+
+# Custom website styling
+st.markdown("""
+<style>
+.stApp {
+    background-color: #f5f7fb;
+}
+.main-title {
+    font-size: 38px;
+    font-weight: 800;
+    color: #243b64;
+}
+.subtitle {
+    color: #64748b;
+    font-size: 17px;
+}
+.result-box {
+    padding: 22px;
+    border-radius: 12px;
+    background-color: white;
+    border: 1px solid #e2e8f0;
+}
+</style>
+""", unsafe_allow_html=True)
+
 
 @st.cache_resource
 def load_analyzer():
-    """Load VADER and download its lexicon if it is not already available."""
     try:
         nltk.data.find("sentiment/vader_lexicon.zip")
     except LookupError:
         nltk.download("vader_lexicon", quiet=True)
     return SentimentIntensityAnalyzer()
 
+
 analyzer = load_analyzer()
+
 
 def analyze_sentiment(text):
     scores = analyzer.polarity_scores(str(text))
@@ -33,83 +60,273 @@ def analyze_sentiment(text):
 
     return label, compound, scores
 
-st.title("💬 AI-Based Sentiment Analysis Tool")
-st.write(
-    "Enter a sentence or review to identify whether its sentiment is "
-    "Positive, Negative, or Neutral."
+
+# Sidebar
+st.sidebar.title("💬 Sentiment AI")
+st.sidebar.write("AI-Based Sentiment Analysis Tool")
+
+page = st.sidebar.radio(
+    "Navigation",
+    ["Home", "Analyze Text", "Bulk Analysis", "About Project"]
 )
 
-st.subheader("Analyze a single text")
-user_text = st.text_area(
-    "Enter your text here:",
-    placeholder="Example: The service was excellent and the staff was helpful."
-)
+st.sidebar.divider()
+st.sidebar.caption("Developed as a Data Science Engineering project")
 
-if st.button("Analyze Sentiment", type="primary"):
-    if user_text.strip():
-        label, compound, scores = analyze_sentiment(user_text)
-        st.subheader("Analysis Result")
 
-        if label == "Positive":
-            st.success(f"Sentiment: {label} 😊")
-        elif label == "Negative":
-            st.error(f"Sentiment: {label} ☹️")
-        else:
-            st.info(f"Sentiment: {label} 😐")
+# HOME PAGE
+if page == "Home":
 
-        st.metric("Compound Score", f"{compound:.3f}")
-        st.caption(
-            "VADER compound scores range from -1 (most negative) "
-            "to +1 (most positive)."
-        )
+    st.markdown(
+        '<p class="main-title">💬 AI-Based Sentiment Analysis</p>',
+        unsafe_allow_html=True
+    )
 
-        with st.expander("View detailed scores"):
-            st.write(f"Positive score: {scores['pos']:.3f}")
-            st.write(f"Neutral score: {scores['neu']:.3f}")
-            st.write(f"Negative score: {scores['neg']:.3f}")
-    else:
-        st.warning("Please enter some text before clicking Analyze Sentiment.")
+    st.markdown(
+        '<p class="subtitle">Understand opinions and emotions through text analysis.</p>',
+        unsafe_allow_html=True
+    )
 
-st.divider()
-st.subheader("Analyze multiple reviews using a CSV file")
-st.write("Upload a CSV file containing a column named `text`.")
+    st.divider()
 
-uploaded_file = st.file_uploader("Choose a CSV file", type=["csv"])
+    st.subheader("Welcome to Sentiment AI")
 
-if uploaded_file is not None:
-    try:
-        data = pd.read_csv(uploaded_file)
+    st.write("""
+    Sentiment Analysis is a Natural Language Processing (NLP)
+    technique used to identify opinions and emotions expressed
+    in text.
 
-        if "text" not in data.columns:
-            st.error("Your CSV file must contain a column named 'text'.")
-        elif data.empty:
-            st.warning("The uploaded CSV file is empty.")
-        else:
-            data["text"] = data["text"].fillna("").astype(str)
-            results = data["text"].apply(analyze_sentiment)
-            data["sentiment"] = results.apply(lambda item: item[0])
-            data["compound_score"] = results.apply(lambda item: item[1])
+    This application analyses text and classifies it into
+    three categories: Positive, Negative and Neutral.
+    """)
 
-            st.success("Analysis completed.")
-            st.dataframe(data, use_container_width=True)
+    col1, col2, col3 = st.columns(3)
 
-            counts = data["sentiment"].value_counts()
-            st.subheader("Sentiment Distribution")
-            st.bar_chart(counts)
+    with col1:
+        st.success("😊 Positive")
+        st.caption("Expresses happiness or satisfaction")
 
-            csv_output = data.to_csv(index=False).encode("utf-8")
-            st.download_button(
-                label="Download Results as CSV",
-                data=csv_output,
-                file_name="sentiment_analysis_results.csv",
-                mime="text/csv"
+    with col2:
+        st.error("☹️ Negative")
+        st.caption("Expresses dissatisfaction or criticism")
+
+    with col3:
+        st.info("😐 Neutral")
+        st.caption("Expresses no strong positive or negative emotion")
+
+    st.divider()
+
+    st.subheader("What can you do with this tool?")
+
+    st.write("""
+    - Analyse individual sentences and reviews.
+    - Identify positive, negative and neutral sentiments.
+    - View sentiment scores.
+    - Upload multiple reviews using a CSV file.
+    - Visualize sentiment distribution through charts.
+    - Download analysed results.
+    """)
+
+    st.info("Select Analyze Text from the sidebar to get started.")
+
+
+# SINGLE TEXT ANALYSIS
+elif page == "Analyze Text":
+
+    st.title("📝 Analyze Your Text")
+
+    st.write(
+        "Enter a sentence, customer review or social media comment."
+    )
+
+    user_text = st.text_area(
+        "Enter your text:",
+        placeholder="Example: The product is amazing and I love it!",
+        height=150
+    )
+
+    if st.button("🔍 Analyze Sentiment", type="primary"):
+
+        if user_text.strip():
+
+            label, compound, scores = analyze_sentiment(user_text)
+
+            st.subheader("Analysis Result")
+
+            if label == "Positive":
+                st.success("😊 Positive Sentiment")
+            elif label == "Negative":
+                st.error("☹️ Negative Sentiment")
+            else:
+                st.info("😐 Neutral Sentiment")
+
+            col1, col2, col3 = st.columns(3)
+
+            col1.metric("Compound Score", f"{compound:.3f}")
+            col2.metric("Positive Score", f"{scores['pos']:.3f}")
+            col3.metric("Negative Score", f"{scores['neg']:.3f}")
+
+            st.subheader("Detailed Sentiment Scores")
+
+            score_data = pd.DataFrame({
+                "Sentiment": ["Positive", "Neutral", "Negative"],
+                "Score": [
+                    scores["pos"],
+                    scores["neu"],
+                    scores["neg"]
+                ]
+            })
+
+            st.bar_chart(
+                score_data.set_index("Sentiment")
             )
-    except Exception as error:
-        st.error(f"Unable to read this file. Please check the CSV format. Details: {error}")
+
+            st.caption(
+                "Compound score ranges from -1 (most negative) "
+                "to +1 (most positive)."
+            )
+
+        else:
+            st.warning("Please enter some text first.")
+
+
+# BULK ANALYSIS
+elif page == "Bulk Analysis":
+
+    st.title("📊 Multiple Review Analysis")
+
+    st.write(
+        "Upload a CSV file containing a column named 'text'."
+    )
+
+    uploaded_file = st.file_uploader(
+        "Upload CSV file",
+        type=["csv"]
+    )
+
+    if uploaded_file is not None:
+
+        try:
+            data = pd.read_csv(uploaded_file)
+
+            if "text" not in data.columns:
+                st.error(
+                    "Your CSV must contain a column named 'text'."
+                )
+
+            elif data.empty:
+                st.warning("The uploaded file is empty.")
+
+            else:
+                data["text"] = data["text"].fillna("").astype(str)
+
+                results = data["text"].apply(analyze_sentiment)
+
+                data["sentiment"] = results.apply(
+                    lambda x: x[0]
+                )
+
+                data["compound_score"] = results.apply(
+                    lambda x: x[1]
+                )
+
+                st.success("Analysis completed successfully!")
+
+                st.subheader("Analysis Results")
+
+                st.dataframe(
+                    data,
+                    use_container_width=True
+                )
+
+                counts = (
+                    data["sentiment"]
+                    .value_counts()
+                    .reindex(
+                        ["Positive", "Negative", "Neutral"],
+                        fill_value=0
+                    )
+                )
+
+                st.subheader("Sentiment Distribution")
+
+                col1, col2, col3 = st.columns(3)
+
+                col1.metric("😊 Positive", int(counts["Positive"]))
+                col2.metric("☹️ Negative", int(counts["Negative"]))
+                col3.metric("😐 Neutral", int(counts["Neutral"]))
+
+                st.bar_chart(counts)
+
+                csv_output = data.to_csv(
+                    index=False
+                ).encode("utf-8")
+
+                st.download_button(
+                    "⬇️ Download Analysis Results",
+                    data=csv_output,
+                    file_name="sentiment_results.csv",
+                    mime="text/csv"
+                )
+
+        except Exception as error:
+            st.error(f"Unable to process CSV: {error}")
+
+
+# ABOUT PROJECT
+elif page == "About Project":
+
+    st.title("ℹ️ About Our Project")
+
+    st.subheader("AI-Based Sentiment Analysis Tool")
+
+    st.write("""
+    The main objective of this project is to develop a simple
+    application that identifies the sentiment expressed in
+    textual information.
+
+    The application uses Natural Language Processing and
+    the VADER sentiment analyzer to classify text.
+    """)
+
+    st.subheader("Technologies Used")
+
+    technologies = pd.DataFrame({
+        "Technology": [
+            "Python",
+            "Streamlit",
+            "NLTK",
+            "VADER",
+            "Pandas"
+        ],
+        "Purpose": [
+            "Programming language",
+            "Web application interface",
+            "Natural Language Processing",
+            "Sentiment detection",
+            "Data handling"
+        ]
+    })
+
+    st.table(technologies)
+
+    st.subheader("Project Limitations")
+
+    st.write("""
+    - May not correctly understand sarcasm.
+    - Complex sentences can affect predictions.
+    - Slang and spelling mistakes may affect results.
+    - VADER is mainly designed for English text.
+    """)
+
+    st.info(
+        "This project uses a lexicon-based, rule-based "
+        "sentiment analysis method called VADER."
+    )
 
 st.divider()
+
 st.caption(
-    "Note: This tool uses the VADER lexicon and rule-based sentiment analyzer. "
-    "Results are estimates and may not correctly understand sarcasm, context, "
-    "or every language."
+    "AI-Based Sentiment Analysis Tool | "
+    "Data Science Engineering Student Project"
 )
